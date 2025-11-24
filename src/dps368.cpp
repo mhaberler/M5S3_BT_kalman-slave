@@ -73,7 +73,7 @@ int init_press_sensor(void)
    * High precision and high measure rates at the same time are not available.
    * Consult Datasheet (or trial and error) for more information
    */
-  // int16_t ret = DPS368.startMeasureBothCont(temp_mr, temp_osr, prs_mr, prs_osr);    
+  // int16_t ret = DPS368.startMeasureBothCont(temp_mr, temp_osr, prs_mr, prs_osr);
   int16_t ret = DPS368.startMeasurePressureCont(prs_mr, prs_osr);
   if (ret != DPS__SUCCEEDED) {
     Serial.println("Fehler beim Starten der Messung!");
@@ -86,14 +86,14 @@ return 0;
 }
 
 void init_Kalman(void) {
-      
+
       for (int i = 0; i < 5; ++i) {
           finfo_FBaro[i] = alt;
           finfo_vSpeed[i] = 0.0;
           finfo_a_vSpeed[i] = 0.0;
       }
   }
-  
+
 float Get_QNH_Altitude(float pressure, float calc_qnh)
 { // return the altitude in meters that corresponds to the given pressure in hundredths of a millibar
   float pressure_fact = pressure / calc_qnh;
@@ -127,7 +127,7 @@ void calc_vario(void)
     return;
 
   vario_time = millis() + VARIO_CHECK_TIME; // VARIO_CHECK_TIME = 250ms
-  
+
   // Calculate raw vertical velocity from altitude change
   vario_temp = alt - old_vario_alt;  // altitude change in meters
 
@@ -136,7 +136,7 @@ void calc_vario(void)
   // To convert: vario_temp [m/0.25s] / 0.25 = vario_temp [m/s]
   // This ensures vario is in same units as v_baro for proper comparison
   vario_temp = vario_temp / 0.25f;  // NOW in m/s! ✅
-  
+
   // Exponential smoothing
   vario = (vario - (vario - vario_temp) / MW_FACT_VARIO);
 
@@ -166,7 +166,7 @@ void read_press_data(void)
   calc_acc();
 
   // ESP-NOW removed - BLE version handles transmission in main loop
- } 
+ }
 
  void calc_acc() {
   if (millis() < 10000)
@@ -194,7 +194,7 @@ void read_press_data(void)
 
     finfo_vSpeed[4] = v_baro;
     finfo_a_vSpeed[4] = a_baro;
-  
+
 }
 
 //***************** Kalman Statistics Test *****************
@@ -206,30 +206,30 @@ void read_press_data(void)
 float infoStatistics(float f_Elv[5]) {
     float sum = 0.0, variance = 0.0, mean = 0.0;
     int i;
-    
+
     // Calculate mean of 5 altitude samples
     for (i = 0; i < 5; ++i) {
         sum += f_Elv[i];
     }
     mean = sum / 5.0f;
-    
+
     // Calculate variance (sum of squared deviations from mean)
     for (i = 0; i < 5; ++i) {
         variance += pow(f_Elv[i] - mean, 2);
     }
-    
+
     // Use Bessel's correction: divide by (N-1) instead of N
     // This provides unbiased variance estimate for sample variance
     variance = variance / 4.0f;
     const float var_norm = variance;
-    
+
     // Clamp variance to reasonable bounds to prevent filter instability
     // These bounds should match the thresholds used in updateMeasurementNoiseCovarianceMatrix()
     // Lower bound: Minimum measurement noise to prevent filter divergence
     // Upper bound: Avoid trusting overly noisy measurements
     const float VAR_MIN = 0.001f;  // Minimum 0.001 m² variance
     const float VAR_MAX = 0.1f;    // Maximum 0.1 m² variance
-    
+
     if (var_norm < VAR_MIN) return VAR_MIN;
     if (var_norm > VAR_MAX) return VAR_MAX;
 

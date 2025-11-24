@@ -43,10 +43,10 @@ void update_averaging_buffers(void) {
   altitude_buffer[buffer_index] = alt;
   v_baro_buffer[buffer_index] = v_baro;
   a_baro_buffer[buffer_index] = a_baro;
-  
+
   // Advance buffer index (circular)
   buffer_index = (buffer_index + 1) % AVERAGING_BUFFER_SIZE;
-  
+
   // Mark buffers as full after first complete cycle
   if (buffer_index == 0 && !buffers_full) {
     buffers_full = true;
@@ -56,19 +56,20 @@ void update_averaging_buffers(void) {
 float calculate_average(float* buffer, uint8_t size) {
   float sum = 0.0f;
   uint8_t count = buffers_full ? size : buffer_index;
-  
+
   for (uint8_t i = 0; i < count; i++) {
     sum += buffer[i];
   }
-  
+
   return (count > 0) ? (sum / count) : 0.0f;
 }
 
 void init_i2c_gpio(void)
 {
   Wire.end();
-  Wire.setPins(I2C_SDA, I2C_SCL);
-  Wire.begin(I2C_SDA, I2C_SCL);
+  // Wire.setPins(I2C_SDA, I2C_SCL);
+  // Wire.begin(I2C_SDA, I2C_SCL);
+  Wire.begin();
 }
 
 void i2cscan(void)
@@ -118,9 +119,9 @@ void setup(void)
 {
   M5.begin();
   Serial.begin(115200);
-  
+
   delay(500); // Allow serial to stabilize
-  
+
   Serial.println("\n\n=== HLBc Kalman Filter - BLE Edition ===\n");
 
   // Initialize I2C with custom pins
@@ -134,35 +135,35 @@ void setup(void)
 
   // Initialize Kalman filter
   init_Kalman();
-  
+
   last_ble_update = millis();
-  
+
   Serial.println("Setup complete. Running...\n");
 }
 
 void loop(void)
 {
   M5.update();
-  
+
   // Update M5 display (if needed)
   // i2cscan();  // Debug: Uncomment to scan I2C bus
-  
+
   // Read pressure sensor and update Kalman filter
   read_press_data();
-  
+
   // Update averaging buffers with current values
   update_averaging_buffers();
-  
+
   // Send BLE telemetry at regular intervals with averaged values
   unsigned long now = millis();
   if ((now - last_ble_update) >= BLE_UPDATE_INTERVAL_MS) {
-    
+
     // Calculate averaged values for smoother transmission
     float avg_pressure = calculate_average(pressure_buffer, AVERAGING_BUFFER_SIZE);
     float avg_altitude = calculate_average(altitude_buffer, AVERAGING_BUFFER_SIZE);
     float avg_v_baro = calculate_average(v_baro_buffer, AVERAGING_BUFFER_SIZE);
     float avg_a_baro = calculate_average(a_baro_buffer, AVERAGING_BUFFER_SIZE);
-    
+
     // Debug: Print values before transmission
     Serial.print("DEBUG BLE TX - P:");
     Serial.print(avg_pressure);
@@ -174,7 +175,7 @@ void loop(void)
     Serial.print(avg_a_baro);
     Serial.print(" ID:");
     Serial.println(readingId);
-    
+
     // Transmit averaged Kalman filter estimates via BLE using BTHomeV2 format
     ble_advertise(
         avg_pressure,    // Averaged pressure in Pa
@@ -185,7 +186,7 @@ void loop(void)
         varioVar,        // Vario variance
         readingId++      // Reading counter (incremented)
     );
-    
+
     last_ble_update = now;
   }
 }
