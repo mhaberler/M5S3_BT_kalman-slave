@@ -115,16 +115,16 @@ static void build_sensor_payload(
     // ============ Object: Speed (0x44 - uint16, 0.01 m/s) ============
     // Standard BTHomeV2 for vertical speed
     // NOTE: Using absolute value - shows speed magnitude (balloons have +/- speeds)
-    sensor_data[offset++] = BTHOME_OID_SPEED;  // 0x44
-    uint16_t v_speed_unsigned = (uint16_t)(fabs(vertical_speed) * 100.0f);  // Scale to 0.01 m/s (absolute value)
-    bthome_encode_uint16(sensor_data, offset, v_speed_unsigned);
+    sensor_data[offset++] = BTHOME_OID_SPEED_SIGNED;  // 0x44
+    int16_t v_speed_unsigned = (int16_t)(vertical_speed * 100.0f);  // Scale to 0.01 m/s
+    bthome_encode_sint16(sensor_data, offset, v_speed_unsigned);
 
     // ============ Object: Acceleration (0x51 - uint16, 0.001 m/s²) ============
     // Standard BTHomeV2 for vertical acceleration
     // NOTE: Using absolute value - shows acceleration magnitude (balloons have +/- accelerations)
-    sensor_data[offset++] = BTHOME_OID_ACCELERATION;  // 0x51
-    uint16_t accel_unsigned = (uint16_t)(fabs(vertical_accel) * 1000.0f);  // Scale to 0.001 m/s² (absolute value)
-    bthome_encode_uint16(sensor_data, offset, accel_unsigned);
+    sensor_data[offset++] = BTHOME_OID_ACCELERATION_SIGNED;  // 0x51
+    int16_t accel_unsigned = (int16_t)(vertical_accel * 1000.0f);  // Scale to 0.001 m/s²
+    bthome_encode_sint16(sensor_data, offset, accel_unsigned);
 
     // Store final sensor data length
     sensor_data_len = offset;

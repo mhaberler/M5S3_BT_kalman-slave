@@ -1,13 +1,13 @@
 /*
  * BTHomeV2 Protocol Constants and Encoding
- * 
- * BTHome is an open standard for generic information to be encoded 
+ *
+ * BTHome is an open standard for generic information to be encoded
  * in BLE advertisements in an efficient way.
  * https://bthome.io
- * 
+ *
  * Based on: https://github.com/mhaberler/BTHomeV2-ESP32-example
  * This header defines object IDs and encoding formats for BTHomeV2
- * 
+ *
  * ADVERTISEMENT STRUCTURE:
  * ┌─────────────────┬────────────────────────────────────────────┓
  * │ BLE Flags       │ 0x06 (LE General Discoverable)            ║
@@ -16,10 +16,10 @@
  * ├─────────────────┼────────────────────────────────────────────╢
  * │ Scan Response   │ Device Name + Service UUID                 ║
  * └─────────────────┴────────────────────────────────────────────╨
- * 
+ *
  * SENSOR DATA FORMAT (Object IDs MUST be in numerical order):
  * [Object ID][Data Bytes][Object ID][Data Bytes]...
- * 
+ *
  * ENCODING RULES:
  * - Multi-byte values are little-endian
  * - Object IDs must be in ascending numerical order
@@ -78,6 +78,9 @@
 #define BTHOME_OID_SPEED                 0x44      // uint16, 0.01 m/s (positive values work great!)
 #define BTHOME_OID_ACCELERATION          0x51      // uint16, 0.001 m/s² (positive values work great!)
 
+#define BTHOME_OID_SPEED_SIGNED         0x62      // sint16, 0.01 m/s
+#define BTHOME_OID_ACCELERATION_SIGNED  0x63      // sint16, 0.001 m/s²
+
 // Event/State Object IDs
 #define BTHOME_OID_GENERIC_BOOLEAN       0x0F      // uint8 (0/1)
 #define BTHOME_OID_POWER_ON              0x10      // uint8 (0/1)
@@ -105,6 +108,7 @@
 #define BTHOME_OID_WATER                 0x4F      // uint32
 #define BTHOME_OID_TEXT                  0x53      // string
 #define BTHOME_OID_RAW                   0x54      // raw bytes
+
 
 // State Object IDs
 #define BTHOME_STATE_BATTERY_LOW         0x15      // uint8
