@@ -112,17 +112,15 @@ static void build_sensor_payload(
     uint16_t altitude_scaled = (uint16_t)(altitude * 10.0f);  // Scale to 0.1 m
     bthome_encode_uint16(sensor_data, offset, altitude_scaled);
 
-    // ============ Object: Speed (0x44 - uint16, 0.01 m/s) ============
-    // Standard BTHomeV2 for vertical speed
-    // NOTE: Using absolute value - shows speed magnitude (balloons have +/- speeds)
-    sensor_data[offset++] = BTHOME_OID_SPEED_SIGNED;  // 0x44
+    // ============ Object: Speed (0x62 - sint16, 0.01 m/s) ============
+    // BTHomeV2 tentative OID for signed speed
+    sensor_data[offset++] = BTHOME_OID_SPEED_SIGNED;
     int16_t v_speed_unsigned = (int16_t)(vertical_speed * 100.0f);  // Scale to 0.01 m/s
     bthome_encode_sint16(sensor_data, offset, v_speed_unsigned);
 
-    // ============ Object: Acceleration (0x51 - uint16, 0.001 m/s²) ============
-    // Standard BTHomeV2 for vertical acceleration
-    // NOTE: Using absolute value - shows acceleration magnitude (balloons have +/- accelerations)
-    sensor_data[offset++] = BTHOME_OID_ACCELERATION_SIGNED;  // 0x51
+    // ============ Object: Acceleration (0x63 - sint16, 0.001 m/s²) ============
+    // BTHomeV2 tentative OID for signed acceleration
+    sensor_data[offset++] = BTHOME_OID_ACCELERATION_SIGNED;
     int16_t accel_unsigned = (int16_t)(vertical_accel * 1000.0f);  // Scale to 0.001 m/s²
     bthome_encode_sint16(sensor_data, offset, accel_unsigned);
 
@@ -181,7 +179,7 @@ static void build_and_advertise(void) {
 
     // Restart advertising
     if (pAdvertising->start()) {
-        Serial.printf("BLE TX: P=%.0f Pa, V=%.2f m/s, A=%.2f m/s², ID=%ld\n",
+        Serial.printf("BLE TX: P=%.2f Pa, V=%.3f m/s, A=%.3f m/s², ID=%ld\n",
                       last_values.pressure, last_values.v_speed, last_values.v_accel,
                       last_values.reading_id);
     } else {

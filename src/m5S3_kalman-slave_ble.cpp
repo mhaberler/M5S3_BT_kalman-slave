@@ -15,9 +15,6 @@
 
 #include <Preferences.h>
 
-#define I2C_SDA 13 // pin 18
-#define I2C_SCL 15 // pin 19
-
 // ============ Configuration ============
 #define BLE_UPDATE_INTERVAL_MS    1000   // Send BLE telemetry every 1 second
 #define AVERAGING_BUFFER_SIZE     4      // Average over 4 samples (1 second at 250ms cycle)
@@ -67,9 +64,12 @@ float calculate_average(float* buffer, uint8_t size) {
 void init_i2c_gpio(void)
 {
   Wire.end();
-  // Wire.setPins(I2C_SDA, I2C_SCL);
-  // Wire.begin(I2C_SDA, I2C_SCL);
+#if defined(I2C_SDA) && defined(I2C_SCL)
+  Wire.setPins(I2C_SDA, I2C_SCL);
+  Wire.begin(I2C_SDA, I2C_SCL);
+#else
   Wire.begin();
+#endif
 }
 
 void i2cscan(void)

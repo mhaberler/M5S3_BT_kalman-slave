@@ -78,8 +78,8 @@
 #define BTHOME_OID_SPEED                 0x44      // uint16, 0.01 m/s (positive values work great!)
 #define BTHOME_OID_ACCELERATION          0x51      // uint16, 0.001 m/s² (positive values work great!)
 
-#define BTHOME_OID_SPEED_SIGNED         0x62      // sint16, 0.01 m/s
-#define BTHOME_OID_ACCELERATION_SIGNED  0x63      // sint16, 0.001 m/s²
+#define BTHOME_OID_SPEED_SIGNED          0x62      // sint16, 0.01 m/s
+#define BTHOME_OID_ACCELERATION_SIGNED   0x63      // sint16, 0.001 m/s²
 
 // Event/State Object IDs
 #define BTHOME_OID_GENERIC_BOOLEAN       0x0F      // uint8 (0/1)
