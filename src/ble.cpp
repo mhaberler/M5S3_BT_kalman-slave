@@ -112,17 +112,17 @@ static void build_sensor_payload(
     uint16_t altitude_scaled = (uint16_t)(altitude * 10.0f);  // Scale to 0.1 m
     bthome_encode_uint16(sensor_data, offset, altitude_scaled);
 
-    // ============ Object: Speed (0x62 - sint16, 0.01 m/s) ============
+    // ============ Object: Speed (0x62 - sint32, 0.1000000 m/s) ============
     // BTHomeV2 tentative OID for signed speed
     sensor_data[offset++] = BTHOME_OID_SPEED_SIGNED;
-    int16_t v_speed_unsigned = (int16_t)(vertical_speed * 100.0f);  // Scale to 0.01 m/s
-    bthome_encode_sint16(sensor_data, offset, v_speed_unsigned);
+    int32_t v_speed_unsigned = (int32_t)(vertical_speed * 1000000.0f);  // Scale to 0.0000001 m/s
+    bthome_encode_sint32(sensor_data, offset, v_speed_unsigned);
 
-    // ============ Object: Acceleration (0x63 - sint16, 0.001 m/s²) ============
+    // ============ Object: Acceleration (0x63 - sint32, 0.1000000 m/s²) ============
     // BTHomeV2 tentative OID for signed acceleration
     sensor_data[offset++] = BTHOME_OID_ACCELERATION_SIGNED;
-    int16_t accel_unsigned = (int16_t)(vertical_accel * 1000.0f);  // Scale to 0.001 m/s²
-    bthome_encode_sint16(sensor_data, offset, accel_unsigned);
+    int32_t accel_unsigned = (int32_t)(vertical_accel * 1000000.0f);  // Scale to 0.000001 m/s²
+    bthome_encode_sint32(sensor_data, offset, accel_unsigned);
 
     // Store final sensor data length
     sensor_data_len = offset;

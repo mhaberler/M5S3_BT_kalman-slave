@@ -193,6 +193,17 @@ inline void bthome_encode_uint32(uint8_t *buffer, uint8_t &offset, uint32_t valu
 }
 
 /**
+ * Encode a sint32 value (little-endian) into buffer at offset
+ */
+inline void bthome_encode_sint32(uint8_t *buffer, uint8_t &offset, int32_t value) {
+    buffer[offset++] = value & 0xFF;
+    buffer[offset++] = (value >> 8) & 0xFF;
+    buffer[offset++] = (value >> 16) & 0xFF;
+    buffer[offset++] = (value >> 24) & 0xFF;
+}
+
+
+/**
  * Encode a float value (IEEE 754) into buffer at offset
  */
 inline void bthome_encode_float(uint8_t *buffer, uint8_t &offset, float value) {
